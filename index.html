@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0284c7">
+<meta name="description" content="منصة اختبارات الثالث المهني">
+<title>منصة اختبارات الثالث مهني</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1120;--surface:#111827;--surface2:#1e293b;--border:rgba(148,163,184,.2);--text:#f8fafc;--muted:#94a3b8;--primary:#38bdf8;--dark:#0284c7;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--radius:15px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#172554,var(--bg) 55%);color:var(--text);font-family:system-ui,Tahoma,Arial;line-height:1.7;min-height:100vh}
+.container{max-width:1200px;margin:auto;padding:18px 14px 60px}
+header,.card,.quick,.tabs{background:rgba(17,24,39,.94);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 12px 32px #0004}
+header{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:1.35rem;color:var(--primary);margin:0}header p,.muted,.hint{color:var(--muted);font-size:.9rem;margin:3px 0}
+.actions,.row,.chips{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.badge,.chip{border:1px solid var(--border);background:#1e293b;border-radius:99px;padding:5px 11px;font-size:.83rem}
+.badge{color:#7dd3fc}.tabs{padding:10px;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:18px}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;font-weight:700;background:var(--primary);color:#061322}
+button:hover,.btn:hover{filter:brightness(1.08)}button.secondary{background:#263449;color:var(--text);border:1px solid var(--border)}button.danger{background:var(--red);color:white}button.success{background:var(--green);color:#052e16}button.warn{background:var(--amber);color:#211}
+.tab{background:#172235;color:var(--text);border:1px solid var(--border);font-size:.88rem}.tab.active{background:linear-gradient(135deg,var(--dark),var(--primary));color:#04101d}
+.panel{display:none}.panel.active{display:block;animation:fade .2s}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1}}
+.card{padding:18px;margin-bottom:16px}.title{font-weight:800;color:var(--primary);font-size:1.08rem;margin-bottom:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.grid2,.grid3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block;font-size:.88rem;color:#cbd5e1;margin:0 0 5px;font-weight:650}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;background:#1e293b;border:1px solid var(--border);color:var(--text);font:inherit}
+input[type=checkbox],input[type=radio]{width:auto}textarea{min-height:110px;resize:vertical}
+.field{margin-bottom:12px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tablewrap{overflow:auto;border:1px solid var(--border);border-radius:10px;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--border);font-size:.88rem}th{background:#1e293b;color:var(--primary)}
+.notice{padding:11px 14px;border-radius:10px;background:#07598544;border:1px solid #38bdf855;margin-bottom:14px;display:none}.notice.show{display:block}
+.status{color:#86efac;font-size:.9rem;min-height:24px;margin-top:8px}.slot{display:flex;gap:6px;align-items:center;background:#1e293b;padding:7px;border-radius:10px}.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+.question{background:#1e293b;border:1px solid var(--border);padding:14px;border-radius:12px;margin:10px 0}.question-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.question-tools button{font-size:.8rem;padding:6px 10px}.answer{display:none;color:#bbf7d0;margin-top:8px}.answer.show{display:block}
+.video{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;margin-top:8px}.video iframe{position:absolute;width:100%;height:100%;border:0}
+.small{font-size:.82rem;color:var(--muted)}.chips .chip{display:inline-flex;align-items:center;gap:5px}.chips input{accent-color:var(--primary)}.hidden{display:none!important}.score{font-size:1.3rem;color:var(--green);font-weight:800}
+@media(max-width:850px){.tabs{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.tabs{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div><h1 id="brandTitle">🎓 منصة اختبارات الثالث مهني</h1><p id="brandSubtitle">تعلم، نظّم وقتك، وامتحن بثقة</p></div>
+ <div class="actions"><span class="badge" id="departmentBadge">القسم: غير محدد</span><span class="badge" id="clock">--:--:--</span><button id="installBtn" class="secondary hidden">📲 تثبيت التطبيق</button></div>
+</header>
+<div id="notice" class="notice"></div>
+<div class="quick card"><div class="row"><strong>انتقال سريع:</strong><div class="chips" id="quickSubjects"></div></div></div>
+<nav class="tabs">
+<button class="tab active" data-tab="schedule">📅 الجدول والتنبيهات</button>
+<button class="tab" data-tab="departments">🏭 الأقسام والمواد</button>
+<button class="tab" data-tab="scope">📘 إعداد الامتحان</button>
+<button class="tab" data-tab="exam">📝 الامتحان</button>
+<button class="tab" data-tab="lectures">🎬 المحاضرات</button>
+<button class="tab" data-tab="admin">🔐 إدارة المطوّر</button>
+</nav>
+
+<section id="schedule" class="panel active">
+ <div class="card">
+  <div class="title">إنشاء جدولك الدراسي <span class="badge">أوقات متعددة بلا حد عملي</span></div>
+  <div class="grid2">
+   <div class="field"><label>المواد (تقدر تختار أكثر من مادة)</label><div class="chips" id="scheduleSubjects"></div></div>
+   <div class="field"><label>الأيام</label><div class="chips" id="scheduleDays"></div></div>
+  </div>
+  <label>أوقات التنبيه</label><div class="times" id="timeInputs"></div>
+  <div class="btnrow"><button class="secondary" id="addTime">＋ إضافة وقت</button><button class="secondary" id="askNotify">🔔 تفعيل إشعارات الجهاز</button><button id="saveSchedule">💾 حفظ الجدول</button><button class="secondary" id="testSound">🔊 تجربة التنبيه</button></div>
+  <div class="status" id="scheduleStatus"></div>
+ </div>
+ <div class="card"><div class="title">جدولي الدراسي</div><div class="tablewrap"><table><thead><tr><th>المواد</th><th>الأيام</th><th>الأوقات</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="scheduleRows"></tbody></table></div></div>
+</section>
+
+<section id="departments" class="panel">
+ <div class="card"><div class="title">اختيار القسم المهني والمادة</div>
+  <div class="grid2"><div class="field"><label>القسم</label><select id="departmentSelect"></select></div><div class="field"><label>المادة</label><select id="subjectSelect"></select></div></div>
+  <p class="small">اختيار القسم يحدد المواد وبنك الأسئلة الخاص به، ولا تختلط الأسئلة بين الأقسام.</p>
+ </div>
+ <div class="card admin-only hidden"><div class="title">إدارة الأقسام والمواد (للمطوّر)</div>
+  <div class="grid2"><div class="field"><label>اسم قسم جديد</label><input id="newDepartment" placeholder="مثلاً: الكهرباء"></div><div class="field"><label>مواد القسم (افصل بينها بفاصلة)</label><input id="newSubjects" placeholder="علوم الكهرباء، رياضيات، عربي"></div></div>
+  <div class="btnrow"><button id="addDepartment">إضافة قسم</button><button class="secondary" id="deleteDepartment">حذف القسم المحدد</button></div>
+  <div class="status" id="departmentStatus"></div>
+ </div>
+</section>
+
+<section id="scope" class="panel">
+ <div class="card"><div class="title">إعداد نطاق الامتحان</div>
+  <div class="grid3">
+   <div class="field"><label>القسم</label><select id="examDepartment"></select></div>
+   <div class="field"><label>المادة</label><select id="examSubject"></select></div>
+   <div class="field"><label>الفصول (اختَر فصلاً أو أكثر)</label><div id="chapterChoices" class="chips"></div><p class="small">تظهر الفصول التي أُضيفت أسئلتها لهذه المادة، ويمكنك اختيار أكثر من فصل.</p></div>
+   <div class="field"><label>الموضوع (اختياري)</label><input id="topic" placeholder="اسم الموضوع أو اتركه فارغاً"></div>
+   <div class="field"><label>عدد الأسئلة</label><input id="questionCount" type="number" min="1" max="100" value="10"></div>
+   <div class="field"><label>مدة الامتحان بالدقائق</label><input id="duration" type="number" min="1" max="300" value="30"></div>
+  </div>
+  <div class="btnrow"><button id="saveScope">حفظ الإعدادات</button><button class="success" id="startExam" type="button">🚀 امتحن الآن</button></div><div class="status" id="scopeStatus"></div>
+ </div>
+ <div class="card admin-only hidden"><div class="title">إضافة بنك الأسئلة والأجوبة للقسم والمادة</div>
+  <div class="grid2">
+   <div class="field"><label>القسم</label><select id="bankDepartment"></select></div>
+   <div class="field"><label>المادة</label><select id="bankSubject"></select></div>
+   <div class="field"><label>الفصل</label><input id="bankChapter" placeholder="مثلاً: الفصل الأول"></div>
+   <div class="field"><label>ملف TXT أو PDF</label><input id="bankFile" type="file" accept=".txt,.pdf,text/plain,application/pdf"></div>
+  </div>
+  <div class="field"><label>أو الصق الأسئلة هنا (والأجوبة اختيارية)</label><textarea id="bankText" placeholder="س1: نص السؤال&#10;ج1: الإجابة النموذجية&#10;&#10;س2: نص السؤال&#10;ج2: الإجابة"></textarea></div>
+  <p class="small">يدعم الأسئلة مع الأجوبة أو الأسئلة وحدها. يحاول التطبيق استخراج الأسئلة المرقمة من PDF النصي وTXT ويحافظ على نصها كما هو؛ راجع المعاينة قبل اعتمادها. ملفات PDF المصورة تحتاج OCR.</p>
+  <div class="btnrow"><button id="importBank">📥 استيراد واعتماد الأسئلة</button><button class="secondary" id="showBank">عرض بنك الأسئلة</button><button class="danger" id="clearBank">حذف بنك المادة الحالية</button></div>
+  <div class="status" id="bankStatus"></div><div id="bankPreview"></div><p class="small" id="storageStatus">الحفظ محلي على هذا الجهاز والمتصفح.</p>
+ </div>
+</section>
+
+<section id="exam" class="panel">
+ <div class="card"><div class="title">الامتحان الإلكتروني</div><div id="examIntro" class="muted">حدد القسم والمادة ونطاق الامتحان، ثم اضغط ابدأ الامتحان.</div>
+  <div id="examArea"></div>
+ </div>
+</section>
+
+<section id="lectures" class="panel">
+ <div class="card"><div class="title">محاضرات YouTube</div><div class="grid2"><div class="field"><label>القسم</label><select id="lectureDepartment"></select></div><div class="field"><label>المادة</label><select id="lectureSubject"></select></div></div><div id="lectureList"></div></div>
+ <div class="card admin-only hidden"><div class="title">إضافة محاضرة (للمطوّر)</div>
+  <div class="grid3"><div class="field"><label>عنوان المحاضرة</label><input id="lectureTitle"></div><div class="field"><label>رابط YouTube</label><input id="lectureUrl" type="url" placeholder="https://youtube.com/watch?v=..."></div><div class="field"><label>القسم</label><select id="lectureAddDepartment"></select></div><div class="field"><label>المادة</label><select id="lectureAddSubject"></select></div></div>
+  <button id="addLecture">إضافة المحاضرة</button><div class="status" id="lectureStatus"></div>
+ </div>
+</section>
+
+<section id="admin" class="panel">
+ <div class="card lock"><div class="title">🔐 لوحة المطوّر</div><p class="muted">أدخل رمز المطوّر للوصول إلى أدوات إدارة المحتوى.</p>
+  <div class="grid2"><div class="field"><label>رمز المطوّر</label><input id="devPassword" type="password" autocomplete="current-password" placeholder="رمز الدخول"></div><div class="field" style="align-self:end"><button id="unlock">فتح لوحة المطوّر</button><button id="lockBtn" class="secondary hidden">قفل اللوحة</button></div></div>
+  <div class="status" id="adminStatus"></div>
+ </div>
+ <div class="card admin-only hidden"><div class="title">إعدادات الموقع</div>
+  <div class="grid2"><div class="field"><label>اسم المنصة</label><input id="siteName"></div><div class="field"><label>وصف المنصة</label><input id="siteDescription"></div><div class="field"><label>بريد التواصل</label><input id="contactEmail" type="email" placeholder="example@email.com"></div><div class="field"><label>إشعار ترحيبي</label><input id="siteNotice" placeholder="رسالة تظهر للطلاب"></div></div>
+  <div class="btnrow"><button id="saveSettings">حفظ التعديلات</button><button class="secondary" id="exportData">⬇️ نسخة احتياطية JSON</button><label class="btn secondary" style="cursor:pointer">⬆️ استعادة نسخة<input id="restoreData" type="file" accept=".json,application/json" hidden></label></div>
+  <p class="small">البيانات في هذه النسخة تحفظ في متصفح الجهاز. النسخة الاحتياطية تساعدك على نقلها. للمزامنة بين أجهزة الطلاب وإدارة حقيقية آمنة تحتاج قاعدة بيانات وخادم تسجيل دخول.</p>
+ </div>
+</section>
+<footer class="small" style="text-align:center;padding:12px">منصة تعليمية مساعدة — تأكد من مراجعة الأسئلة والأجوبة قبل اعتمادها رسمياً.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+"use strict";
+const KEY="thirdVocationalPlatform_v2";
+const DEFAULT={
+ departments:{
+  "الكهرباء":["علوم الكهرباء","الرسم الصناعي","الورش الكهربائية","الرياضيات","اللغة العربية","اللغة الإنجليزية"],
+  "الحاسوب":["الحاسوب","تطبيقات الحاسوب","صيانة الحاسوب","الرياضيات","اللغة العربية","اللغة الإنجليزية"],
+  "الميكانيك":["علوم صناعية","الرسم الصناعي","ورش الميكانيك","الرياضيات","اللغة العربية","اللغة الإنجليزية"],
+  "الإلكترونيات":["الإلكترونيات","القياسات","الرسم الإلكتروني","الرياضيات","اللغة العربية"],
+  "التبريد والتكييف":["التبريد والتكييف","علوم صناعية","الرياضيات","اللغة العربية"]
+ },
+ banks:{}, schedules:[], lectures:[],
+ settings:{name:"🎓 منصة اختبارات الثالث مهني",description:"تعلم، نظّم وقتك، وامتحن بثقة",email:"",notice:""}
+};
+let data=loadData(),developer=false,installPrompt=null,examTimer=null,examRemaining=0,currentExam=[];
+function loadData(){try{return Object.assign(structuredClone(DEFAULT),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return structuredClone(DEFAULT)}}
+function saveData(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+  const st=$("storageStatus"); if(st) st.textContent="✓ تم حفظ البيانات على هذا الجهاز.";
+  return true;
+ }catch(err){
+  const st=$("storageStatus"); if(st) st.textContent="تعذر الحفظ: مساحة المتصفح ممتلئة. صدّر نسخة احتياطية أو احذف ملفات/أسئلة قديمة.";
+  console.error("Storage error",err); return false;
+ }
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function bankKey(d,s){return d+"::"+s}
+function selectedDept(){return $("departmentSelect").value||Object.keys(data.departments)[0]||""}
+function selectedSubject(){return $("subjectSelect").value||((data.departments[selectedDept()]||[])[0]||"")}
+function $(id){return document.getElementById(id)}
+function setOptions(el,items,chosen){el.innerHTML=items.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");if(chosen&&items.includes(chosen))el.value=chosen}
+function refreshSelects(){
+ const deps=Object.keys(data.departments);
+ ["departmentSelect","examDepartment","bankDepartment","lectureDepartment","lectureAddDepartment"].forEach(id=>{let el=$(id),old=el.value;setOptions(el,deps,old||deps[0])});
+ refreshSubjects("departmentSelect","subjectSelect");refreshSubjects("examDepartment","examSubject");refreshSubjects("bankDepartment","bankSubject");refreshSubjects("lectureDepartment","lectureSubject");refreshSubjects("lectureAddDepartment","lectureAddSubject");
+ $("departmentBadge").textContent="القسم: "+(selectedDept()||"غير محدد");
+ renderQuick();renderScheduleChips();renderLectures();
+}
+function refreshSubjects(depId,subId){let dep=$(depId).value,arr=data.departments[dep]||[],old=$(subId).value;setOptions($(subId),arr,old||arr[0])}
+function renderQuick(){let d=selectedDept(),subs=data.departments[d]||[];$("quickSubjects").innerHTML=subs.map(s=>`<button class="secondary" data-sub="${esc(s)}">${esc(s)}</button>`).join("");$("quickSubjects").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("subjectSelect").value=b.dataset.sub;$("examDepartment").value=d;refreshSubjects("examDepartment","examSubject");$("examSubject").value=b.dataset.sub;switchTab("scope")})}
+function switchTab(id){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="lectures")renderLectures()}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+function renderScheduleChips(){
+ let subs=data.departments[selectedDept()]||[],days=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+ $("scheduleSubjects").innerHTML=subs.map(s=>`<label class="chip"><input type="checkbox" value="${esc(s)}"> ${esc(s)}</label>`).join("");
+ $("scheduleDays").innerHTML=days.map(s=>`<label class="chip"><input type="checkbox" value="${s}"> ${s}</label>`).join("");
+}
+function addTime(value="08:00"){let div=document.createElement("div");div.className="slot";div.innerHTML=`<input type="time" value="${esc(value)}"><button class="danger" type="button">×</button>`;div.querySelector("button").onclick=()=>div.remove();$("timeInputs").append(div)}
+$("addTime").onclick=()=>addTime();
+function renderSchedules(){$("scheduleRows").innerHTML=data.schedules.map((x,i)=>`<tr><td>${esc(x.subjects.join("، "))}</td><td>${esc(x.days.join("، "))}</td><td>${esc(x.times.join("، "))}</td><td>مفعّل</td><td><button class="danger" data-del="${i}">حذف</button></td></tr>`).join("")||'<tr><td colspan="5">لا توجد مواعيد بعد</td></tr>';$("scheduleRows").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data.schedules.splice(+b.dataset.del,1);saveData();renderSchedules()})}
+$("saveSchedule").onclick=()=>{let subjects=[...$("scheduleSubjects").querySelectorAll("input:checked")].map(x=>x.value),days=[...$("scheduleDays").querySelectorAll("input:checked")].map(x=>x.value),times=[...$("timeInputs").querySelectorAll("input[type=time]")].map(x=>x.value).filter(Boolean);if(!subjects.length||!days.length||!times.length){$("scheduleStatus").textContent="اختَر مادة ويوماً ووقتاً واحداً على الأقل.";return}data.schedules.push({subjects,days,times,created:Date.now(),fired:[]});saveData();renderSchedules();$("scheduleStatus").textContent="تم حفظ الجدول بنجاح."};
+function beep(){try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.12;o.start();o.stop(c.currentTime+.35)}catch(e){}}
+$("testSound").onclick=()=>{beep();if("Notification"in window&&Notification.permission==="granted")new Notification("منصة اختبارات الثالث مهني",{body:"هذا تنبيه تجريبي"})};
+$("askNotify").onclick=async()=>{if(!("Notification"in window)){alert("المتصفح لا يدعم إشعارات الجهاز");return}let p=await Notification.requestPermission();$("scheduleStatus").textContent=p==="granted"?"تم تفعيل الإشعارات.":"لم يتم السماح بالإشعارات."};
+function checkSchedules(){let now=new Date(),day=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"][now.getDay()],time=now.toTimeString().slice(0,5),stamp=now.toISOString().slice(0,10)+" "+time;
+ data.schedules.forEach(s=>{if(s.days.includes(day)&&s.times.includes(time)&&!s.fired.includes(stamp)){s.fired.push(stamp);saveData();beep();let msg="موعد دراسة: "+s.subjects.join("، ");$("notice").textContent=msg;$("notice").classList.add("show");if("Notification"in window&&Notification.permission==="granted")new Notification("حان موعد جدولك",{body:msg})}});
+}
+function parseQA(rawText,dept,subject,chapter){
+ // PDF text often arrives as one long line. Split using question/answer labels first.
+ let text=String(rawText||"").replace(/\r/g,"\n").replace(/\u00a0/g," ");
+ const marker=/((?:السؤال|سؤال|س)\s*[٠-٩0-9]*\s*[:：.)\-]|(?:الإجابة|الاجابة|الجواب|جواب|ج)\s*[٠-٩0-9]*\s*[:：.)\-]|(?:Question|Q)\s*[0-9]*\s*[:：.)\-]|(?:Answer|Ans|A)\s*[0-9]*\s*[:：.)\-])/giu;
+ const hits=[...text.matchAll(marker)];
+ if(!hits.length) return [];
+ const out=[]; let current=null;
+ for(let i=0;i<hits.length;i++){
+  const hit=hits[i], next=hits[i+1], body=text.slice(hit.index+hit[0].length,next?next.index:text.length).trim();
+  const label=hit[0].trim();
+  const isAnswer=/^(?:الإجابة|الاجابة|الجواب|جواب|ج|Answer|Ans|A)/iu.test(label);
+  if(!isAnswer){
+   if(current && current.question && current.answer) out.push(current);
+   current={question:body,answer:"",department:dept,subject,chapter};
+  }else{
+   if(!current) current={question:"",answer:"",department:dept,subject,chapter};
+   current.answer=body;
+   if(current.question){out.push(current);current=null;}
+  }
+ }
+ if(current && current.question && current.answer) out.push(current);
+ // Keep paired question/answer records when available. Answers are optional:
+ // ministerial question-only material must still be importable.
+ let paired=out.map(q=>({...q,question:q.question.replace(/^[\s:：\-]+/,"").trim(),answer:q.answer.replace(/^[\s:：\-]+/,"").trim()})).filter(q=>q.question);
+ if(paired.length) return paired;
+
+ // Fallback: extract numbered questions from question-only TXT/PDF text.
+ const clean=text.replace(/\t/g," ").replace(/\u00a0/g," ").trim();
+ const re=/(?:^|\s)(?:سؤال\s*)?([٠-٩0-9]{1,3})[.)\-ـ:]\s*/gu;
+ const matches=[...clean.matchAll(re)];
+ const chunks=[];
+ if(matches.length){
+  for(let i=0;i<matches.length;i++){
+   const from=matches[i].index+(matches[i][0].length-matches[i][0].trimStart().length);
+   const to=matches[i+1]?.index??clean.length;
+   const part=clean.slice(from,to).trim();
+   if(part) chunks.push(part);
+  }
+ }else{
+  // Also accept one-question-per-line formats without a number.
+  chunks.push(...clean.split(/\n+/).map(x=>x.trim()).filter(Boolean));
+ }
+ return chunks.map(question=>({question,answer:"",department:dept,subject,chapter}))
+  .filter(q=>q.question.length>8 && /[؟?]|(?:ما|ماذا|لماذا|كيف|عدد|عرّف|عرف|اذكر|اشرح|قارن|علل|بيّن|بين|أكمل|اختر)/u.test(q.question));
+}
+async function readPdf(file){
+ if(!window.pdfjsLib)throw Error("قارئ PDF غير متاح حالياً. اتصل بالإنترنت وافتح التطبيق مجدداً، أو حوّل الملف إلى TXT ثم ارفعه. ملفات PDF المصوّرة تحتاج OCR.");
+ pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ let buf=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:buf}).promise,all=[];
+ for(let i=1;i<=pdf.numPages;i++){let page=await pdf.getPage(i),content=await page.getTextContent();all.push(content.items.map(x=>x.str).join(" "))}
+ return all.join("\n");
+}
+$("importBank").onclick=async()=>{
+ let dept=$("bankDepartment").value,sub=$("bankSubject").value,text=$("bankText").value.trim(),file=$("bankFile").files[0];
+ try{if(file){if(file.name.toLowerCase().endsWith(".txt"))text=await file.text();else if(file.name.toLowerCase().endsWith(".pdf"))text=await readPdf(file);else throw Error("نوع الملف غير مدعوم")}
+ if(!text)throw Error("ألصق النص أو اختر ملفاً أولاً");
+ let qs=parseQA(text,dept,sub,$("bankChapter").value.trim()||"غير محدد");if(!qs.length)throw Error("لم أتعرف على الأسئلة. تأكد أن الملف يحتوي نصاً قابلاً للنسخ، وأن الأسئلة مرقمة أو مكتوبة كل سؤال بسطر.");
+ let k=bankKey(dept,sub);data.banks[k]=data.banks[k]||[];
+ // Avoid silently adding the same questions again when a file is imported twice.
+ const existing=new Set(data.banks[k].map(q=>(q.chapter||"")+"\u0000"+(q.question||"").replace(/\s+/g," ").trim()));
+ const fresh=qs.filter(q=>!existing.has((q.chapter||"")+"\u0000"+(q.question||"").replace(/\s+/g," ").trim()));
+ if(!fresh.length)throw Error("هذه الأسئلة موجودة مسبقاً في بنك المادة؛ لم تتم إضافة نسخ مكررة.");
+ data.banks[k].push(...fresh);const saved=saveData();
+ if(!saved){data.banks[k].splice(-fresh.length,fresh.length);throw Error("تعذر حفظ الأسئلة. صدّر نسخة احتياطية أو احذف بيانات غير ضرورية ثم أعد المحاولة.")}
+ $("bankStatus").textContent=`✓ تمت إضافة ${fresh.length} سؤالاً${qs.length>fresh.length?`، وتم تجاوز ${qs.length-fresh.length} سؤال مكرر`:""} إلى بنك ${dept} / ${sub}.`;
+ updateChapterChoices();$("bankText").value="";$("bankFile").value="";renderBankPreview();
+ }catch(e){$("bankStatus").textContent=e.message}
+};
+function renderBankPreview(){
+ const key=bankKey($("bankDepartment").value,$("bankSubject").value),a=data.banks[key]||[];
+ $("bankPreview").innerHTML=a.map((q,i)=>`<div class="question"><b>${i+1}. ${esc(q.question)}</b>${q.answer?`<div class="answer show">الإجابة النموذجية: ${esc(q.answer)}</div>`:`<div class="small">لم تُرفق إجابة نموذجية لهذا السؤال.</div>`}<span class="small">الفصل: ${esc(q.chapter||"غير محدد")}</span><div class="question-tools"><button class="danger" data-question-delete="${i}" type="button">حذف هذا السؤال</button></div></div>`).join("")||"لا توجد أسئلة محفوظة لهذه المادة.";
+ $("bankPreview").querySelectorAll("[data-question-delete]").forEach(b=>b.onclick=()=>{const index=Number(b.dataset.questionDelete);if(!confirm("هل تريد حذف هذا السؤال نهائياً؟"))return;data.banks[key].splice(index,1);if(!data.banks[key].length)delete data.banks[key];if(!saveData())return;renderBankPreview();updateChapterChoices();$("bankStatus").textContent="تم حذف السؤال وحفظ التعديل."});
+}
+$("showBank").onclick=renderBankPreview;
+$("clearBank").onclick=()=>{if(confirm("هل تريد حذف بنك أسئلة هذه المادة؟")){delete data.banks[bankKey($("bankDepartment").value,$("bankSubject").value)];saveData();$("bankPreview").innerHTML="";$("bankStatus").textContent="تم حذف البنك."}};
+function selectedChapters(){return [...$("chapterChoices").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value)}
+function updateChapterChoices(){
+ const dept=$("examDepartment").value,sub=$("examSubject").value;
+ const bank=data.banks[bankKey(dept,sub)]||[];
+ const chapters=[...new Set(bank.map(q=>q.chapter||"غير محدد"))];
+ const all=["الكل",...chapters];
+ $("chapterChoices").innerHTML=all.map((c,i)=>`<label class="chip"><input type="checkbox" value="${esc(c)}" ${i===0?"checked":""}> ${esc(c)}</label>`).join("")||'<span class="small">لا توجد فصول في بنك هذه المادة بعد.</span>';
+ $("chapterChoices").querySelectorAll("input").forEach(input=>input.addEventListener("change",()=>{
+  const allBox=$("chapterChoices").querySelector('input[value="الكل"]');
+  if(input.value==="الكل"&&input.checked)$("chapterChoices").querySelectorAll('input:not([value="الكل"])').forEach(x=>x.checked=false);
+  else if(input.value!=="الكل"&&input.checked&&allBox)allBox.checked=false;
+  if(!selectedChapters().length&&allBox)allBox.checked=true;
+ }));
+}
+function saveScope(){
+ let chapters=selectedChapters();
+ if(!chapters.length)chapters=["الكل"];
+ const scope={
+  dept:$("examDepartment").value,
+  subject:$("examSubject").value,
+  chapters,
+  topic:$("topic").value.trim(),
+  count:Math.max(1,Math.min(100,Number($("questionCount").value)||10)),
+  duration:Math.max(1,Math.min(300,Number($("duration").value)||30))
+ };
+ try{localStorage.setItem("examScope",JSON.stringify(scope));}catch(error){console.warn("تعذر حفظ إعدادات الامتحان محلياً:",error);}
+ $("scopeStatus").textContent="تم حفظ إعدادات الامتحان.";
+ return scope;
+}
+$("saveScope").onclick=saveScope;
+function startExam(){
+ const scope=saveScope();
+ const all=(data.banks&&data.banks[bankKey(scope.dept,scope.subject)])||[];
+ const chapters=scope.chapters||["الكل"];
+ const filtered=all.filter(q=>
+  q && q.question &&
+  (chapters.includes("الكل")||chapters.includes(q.chapter||"غير محدد")) &&
+  (!scope.topic||String(q.question).includes(scope.topic))
+ );
+ if(!filtered.length){
+  $("examArea").innerHTML='<p class="muted">لا توجد أسئلة مطابقة في بنك هذه المادة والفصول المحددة. افتح إدارة المطوّر وأضف الأسئلة أولاً، أو اختر «الكل» من الفصول.</p>';
+  switchTab("exam");
+  return;
+ }
+ currentExam=[...filtered].sort(()=>Math.random()-.5).slice(0,scope.count);
+ if(scope.count>filtered.length){
+  $("scopeStatus").textContent=`تنبيه: المتاح ${filtered.length} سؤالاً فقط؛ سيبدأ الامتحان بها.`;
+ }
+ examRemaining=scope.duration*60;
+ clearInterval(examTimer);
+ $("examArea").innerHTML=`<div class="row"><span class="badge">${esc(scope.dept)} — ${esc(scope.subject)}</span><span class="badge" id="examClock"></span></div><form id="examForm">${currentExam.map((q,i)=>`<div class="question"><b>${i+1}. ${esc(q.question)}</b><textarea name="a${i}" placeholder="اكتب إجابتك هنا"></textarea></div>`).join("")}<button type="submit" class="success">إنهاء وتسليم الامتحان</button></form>`;
+ $("examForm").onsubmit=e=>{e.preventDefault();finishExam(false);};
+ switchTab("exam");
+ tickExam();
+ examTimer=setInterval(tickExam,1000);
+}
+$("startExam").addEventListener("click",function(event){
+ event.preventDefault();
+ const button=$("startExam");
+ button.disabled=true;
+ try {
+  startExam();
+ } catch(error) {
+  console.error("Exam start error:",error);
+  $("examArea").innerHTML='<p class="muted">تعذر بدء الامتحان بسبب خطأ أثناء التشغيل. تأكد من اختيار القسم والمادة ووجود أسئلة محفوظة، ثم حاول مرة ثانية.</p>';
+  switchTab("exam");
+ } finally {
+  button.disabled=false;
+ }
+});
+function tickExam(){let m=Math.floor(examRemaining/60),s=examRemaining%60,el=$("examClock");if(el)el.textContent=`الوقت المتبقي ${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;if(examRemaining<=0){finishExam(true);return}examRemaining--}
+function finishExam(auto){clearInterval(examTimer);let form=$("examForm");if(!form)return;let answers=new FormData(form),html="<h3>انتهى الامتحان</h3><p class='muted'>هذه مراجعة ذاتية؛ قارن إجابتك بالإجابة النموذجية.</p>";currentExam.forEach((q,i)=>{html+=`<div class="question"><b>${i+1}. ${esc(q.question)}</b><p>إجابتك: ${esc(answers.get("a"+i)||"لم تتم الإجابة")}</p>${q.answer?`<div class="answer show">الإجابة النموذجية: ${esc(q.answer)}</div>`:`<div class="small">لا توجد إجابة نموذجية مرفقة في المصدر.</div>`}</div>`});$("examArea").innerHTML=html+(auto?"<p>انتهى الوقت وتم تسليم الإجابات تلقائياً.</p>":"<p>تم تسليم إجاباتك.</p>")}
+function renderLectures(){let d=$("lectureDepartment").value||selectedDept(),s=$("lectureSubject").value||((data.departments[d]||[])[0]||"");let list=data.lectures.filter(x=>x.department===d&&x.subject===s);$("lectureList").innerHTML=list.map((x,i)=>`<div class="question"><b>${esc(x.title)}</b><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(youtubeId(x.url))}" title="${esc(x.title)}" allowfullscreen loading="lazy"></iframe></div>${developer?`<button class="danger" data-lecture-del="${i}">حذف</button>`:""}</div>`).join("")||'<p class="muted">لا توجد محاضرات مضافة لهذه المادة حالياً.</p>';$("lectureList").querySelectorAll("[data-lecture-del]").forEach(b=>b.onclick=()=>{let idx=data.lectures.indexOf(list[+b.dataset.lectureDel]);data.lectures.splice(idx,1);saveData();renderLectures()})}
+function youtubeId(url){try{let u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);return u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop()}catch(e){return ""}}
+$("addLecture").onclick=()=>{let title=$("lectureTitle").value.trim(),url=$("lectureUrl").value.trim(),id=youtubeId(url);if(!title||!id){$("lectureStatus").textContent="أدخل عنواناً ورابط YouTube صحيحاً.";return}data.lectures.push({title,url,department:$("lectureAddDepartment").value,subject:$("lectureAddSubject").value});saveData();$("lectureTitle").value="";$("lectureUrl").value="";$("lectureStatus").textContent="تمت إضافة المحاضرة.";renderLectures()};
+function setDeveloper(on){developer=on;document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",!on));$("lockBtn").classList.toggle("hidden",!on);$("devPassword").disabled=on;$("devStatusBadge")?.remove();$("adminStatus").textContent=on?"تم فتح أدوات المطوّر على هذا الجهاز.":"تم قفل أدوات المطوّر."}
+$("unlock").onclick=()=>{if($("devPassword").value==="2007"){setDeveloper(true);$("devPassword").value=""}else $("adminStatus").textContent="رمز الدخول غير صحيح."};
+$("lockBtn").onclick=()=>setDeveloper(false);
+$("addDepartment").onclick=()=>{let d=$("newDepartment").value.trim(),subs=$("newSubjects").value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);if(!d||!subs.length){$("departmentStatus").textContent="اكتب اسم القسم ومادة واحدة على الأقل.";return}if(data.departments[d]){$("departmentStatus").textContent="هذا القسم موجود مسبقاً.";return}data.departments[d]=subs;saveData();refreshSelects();$("departmentStatus").textContent="تمت إضافة القسم والمواد."};
+$("deleteDepartment").onclick=()=>{let d=selectedDept();if(!d)return;if(Object.keys(data.departments).length<=1){$("departmentStatus").textContent="يجب إبقاء قسم واحد على الأقل.";return}if(confirm("حذف القسم "+d+"؟")){delete data.departments[d];saveData();refreshSelects()}};
+$("saveSettings").onclick=()=>{data.settings={name:$("siteName").value.trim()||DEFAULT.settings.name,description:$("siteDescription").value.trim(),email:$("contactEmail").value.trim(),notice:$("siteNotice").value.trim()};saveData();applySettings();alert("تم حفظ الإعدادات")};
+function applySettings(){$("brandTitle").textContent=data.settings.name;$("brandSubtitle").textContent=data.settings.description;if(data.settings.notice){$("notice").textContent=data.settings.notice;$("notice").classList.add("show")}else $("notice").classList.remove("show");$("siteName").value=data.settings.name;$("siteDescription").value=data.settings.description;$("contactEmail").value=data.settings.email;$("siteNotice").value=data.settings.notice}
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="third-vocational-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("restoreData").onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!obj.departments||!obj.banks)throw Error();data=Object.assign(structuredClone(DEFAULT),obj);saveData();refreshSelects();renderSchedules();applySettings();alert("تمت استعادة النسخة الاحتياطية")}catch(err){alert("ملف النسخة الاحتياطية غير صالح")}e.target.value=""};
+["departmentSelect","examDepartment","bankDepartment","lectureDepartment","lectureAddDepartment"].forEach(id=>$(id).addEventListener("change",()=>{let pairs={departmentSelect:"subjectSelect",examDepartment:"examSubject",bankDepartment:"bankSubject",lectureDepartment:"lectureSubject",lectureAddDepartment:"lectureAddSubject"};refreshSubjects(id,pairs[id]);if(id==="departmentSelect"){$("departmentBadge").textContent="القسم: "+selectedDept();renderQuick();renderScheduleChips()}if(id==="lectureDepartment")renderLectures();if(id==="examDepartment")updateChapterChoices()}));
+["subjectSelect","examSubject","bankSubject","lectureSubject","lectureAddSubject"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="lectureSubject")renderLectures();if(id==="examSubject")updateChapterChoices()}));
+setInterval(()=>{$("clock").textContent=new Date().toLocaleTimeString("en-GB");checkSchedules()},1000);
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("installBtn").classList.remove("hidden")});
+$("installBtn").onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installBtn").classList.add("hidden")};
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+refreshSelects();renderSchedules();applySettings();updateChapterChoices();addTime("08:00");
+</script>
+</body></html>
