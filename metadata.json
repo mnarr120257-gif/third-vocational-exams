@@ -1,0 +1,6 @@
+{
+  "name": "مجرتي المهني",
+  "description": "منصة تعليمية متكاملة لطلبة التعليم المهني في العراق تجمع التركيز والمهام والاقتصاد الافتراضي والامتحانات الإلكترونية الذكية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
